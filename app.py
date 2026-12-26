@@ -24,23 +24,29 @@ st.markdown(
     :root { --ink:#263247; --muted:#68758a; --accent:#5477c8; --line:#dfe6f0; }
     html, body, [class*="css"] { font-family:"Segoe UI",Arial,sans-serif; }
     .stApp {
-      background:linear-gradient(135deg,#eaf0f8 0%,#f4f6fb 48%,#e9eff8 100%);
+      background:linear-gradient(135deg,#1b2638 0%,#24344a 52%,#1a293d 100%);
       color:var(--ink);
     }
     .block-container { max-width:1240px; padding-top:1.8rem; padding-bottom:3rem; }
-    [data-testid="stHeader"] { background:rgba(234,240,248,.88); }
+    [data-testid="stHeader"] { background:rgba(27,38,56,.92); }
     section[data-testid="stSidebar"] {
-      background:transparent;
-      border:0;
+      background:transparent !important;
+      border:0 !important;
+      box-shadow:none !important;
       min-width:0;
     }
     section[data-testid="stSidebar"] > div:first-child {
-      background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 100%);
+      background:transparent !important;
+      border:0 !important;
+      padding:0 !important;
+    }
+    [data-testid="stSidebarContent"] {
+      background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 100%) !important;
       border:1px solid #dce5f1;
       border-radius:18px;
-      box-shadow:0 10px 30px rgba(42,61,91,.12);
-      height:calc(100vh - 28px);
-      margin:14px 0 14px 12px;
+      box-shadow:0 12px 32px rgba(5,12,24,.28);
+      height:calc(100vh - 32px);
+      margin:16px 12px;
       overflow-y:auto;
     }
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
@@ -76,7 +82,13 @@ st.markdown(
     }
     .eyebrow { color:#5477c8; font-size:.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
     .muted { color:#68758a; font-size:.92rem; }
-    [data-testid="stAlert"] { border-radius:8px; }
+    [data-testid="stAlert"] {
+      border-radius:9px;
+      background:#e8effb !important;
+      border:1px solid #cbd9f0 !important;
+      color:#263b5c !important;
+    }
+    [data-testid="stAlert"] * { color:#263b5c !important; }
     hr { border-color:#e4e9f1; }
     </style>
     """,
