@@ -21,150 +21,97 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    :root { --ink:#e8edf5; --muted:#b5c0d0; --accent:#7895f5; --line:#344258; }
-    html, body, [class*="css"] { font-family:"Segoe UI",Arial,sans-serif; }
+    /* Warm forest-charcoal palette: deliberately no grid, glow, or layered gradients. */
     .stApp, [data-testid="stAppViewContainer"] {
-      background-color:#111923 !important;
-      background-image:
-        linear-gradient(rgba(125,148,185,.035) 1px, transparent 1px),
-        linear-gradient(90deg,rgba(125,148,185,.035) 1px, transparent 1px),
-        radial-gradient(ellipse at 76% 0%,#1b2a40 0%,#111923 58%);
-      background-size:36px 36px,36px 36px,auto;
-      color:var(--ink) !important;
+      background:#182522 !important;
+      color:#e8eee9;
+      font-family:"Segoe UI",Arial,sans-serif;
     }
+    [data-testid="stHeader"] { background:#182522 !important; }
     [data-testid="stMain"] { background:transparent !important; }
     .block-container { max-width:1240px; padding-top:2rem; padding-bottom:3rem; }
-    [data-testid="stHeader"] { background:rgba(17,25,35,.94) !important; }
 
-    /* Keep Streamlit's sidebar rail invisible. The user-content area is the floating card. */
-    /* Hide Streamlit's built-in sidebar separator and resize handle. */
-    [data-testid="stSidebar"],
-    section[data-testid="stSidebar"] {
-      border-right:0 !important;
-      outline:0 !important;
-    }
-    [data-testid="stSidebar"]::after,
-    [data-testid="stSidebar"]::before,
-    [data-testid="stSidebarResizer"],
-    [data-testid="stSidebarResizeHandle"] {
-      display:none !important;
-      border:0 !important;
-      box-shadow:none !important;
-    }
-    section[data-testid="stSidebar"] {
-      background:transparent !important;
-      border:0 !important;
-      box-shadow:none !important;
-    }
-    section[data-testid="stSidebar"] > div:first-child {
-      background:transparent !important;
-      border:0 !important;
-      box-shadow:none !important;
-      padding:14px 12px !important;
-    }
-    section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
-      background:transparent !important;
-      border:0 !important;
-      box-shadow:none !important;
-      padding:0 !important;
-    }
+    /* Transparent Streamlit rail + one inset floating controls card. */
+    section[data-testid="stSidebar"],
+    section[data-testid="stSidebar"] > div:first-child,
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
     section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
       background:transparent !important;
       border:0 !important;
       box-shadow:none !important;
-      min-height:0 !important;
-      padding:0 !important;
     }
+    section[data-testid="stSidebar"] > div:first-child { padding:16px 12px !important; }
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
-      box-sizing:border-box !important;
-      background:#182333 !important;
-      border:1px solid #344258 !important;
-      border-radius:16px !important;
-      box-shadow:0 12px 30px rgba(0,0,0,.28) !important;
-      margin:8px 0 20px 0 !important;
+      box-sizing:border-box;
+      margin:8px 0 20px !important;
       padding:18px 16px 22px !important;
-      min-height:360px !important;
-      overflow-y:auto !important;
+      min-height:360px;
+      background:#22332d !important;
+      border:1px solid #40564a !important;
+      border-radius:15px !important;
+      box-shadow:0 8px 22px rgba(0,0,0,.18) !important;
     }
-    section[data-testid="stSidebar"] * { color:#e7edf6; }
-    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
-      color:#b5c0d0 !important;
-    }
+    section[data-testid="stSidebar"] * { color:#e8eee9; }
+    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color:#b8c8be !important; }
     section[data-testid="stSidebar"] [data-testid="stFileUploader"] section {
-      background:#202d40 !important;
-      border:1px dashed #52647d !important;
-      border-radius:9px !important;
+      background:#293c34 !important;
+      border:1px dashed #63796b !important;
+      border-radius:8px !important;
     }
     section[data-testid="stSidebar"] [data-testid="stFileUploader"] button {
-      background:#30435e !important;
-      color:#f3f6fc !important;
-      border:1px solid #536985 !important;
+      background:#3b5548 !important;
+      color:#f2f6f2 !important;
+      border:1px solid #6b8475 !important;
     }
 
-    h1,h2,h3 { color:#edf2fa !important; letter-spacing:-.25px; }
-    h1 { font-size:1.9rem !important; font-weight:700 !important; }
-    h2 { font-size:1.3rem !important; }
-    p, label, [data-testid="stMarkdownContainer"] { color:#dce4ef; }
-    [data-testid="stCaptionContainer"] p { color:#b5c0d0 !important; font-size:.92rem; }
-    [data-testid="stMetric"] {
-      background:#1a2738 !important;
-      color:#edf2fa !important;
-      border:1px solid #344258 !important;
+    h1,h2,h3 { color:#edf3ee !important; }
+    p,label { color:#dce6df; }
+    [data-testid="stCaptionContainer"] p { color:#b8c8be !important; }
+    .page-intro {
+      background:#22332d;
+      border:1px solid #40564a;
+      border-left:4px solid #a6b99a;
       border-radius:10px;
-      padding:14px 16px;
-      box-shadow:0 4px 14px rgba(0,0,0,.12);
+      padding:21px 24px;
+      margin:0 0 18px;
     }
-    [data-testid="stMetric"] label,
-    [data-testid="stMetric"] [data-testid="stMetricValue"] { color:#edf2fa !important; }
+    .page-intro h1 { color:#f0f4ef !important; }
+    .page-intro .muted { color:#c0cec4 !important; }
+    .eyebrow { color:#bdcdae; font-size:.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+
+    [data-testid="stMetric"],[data-testid="stExpander"] {
+      background:#22332d !important;
+      color:#edf3ee !important;
+      border:1px solid #40564a !important;
+      border-radius:9px;
+    }
+    [data-testid="stMetric"] label,[data-testid="stMetric"] [data-testid="stMetricValue"],
+    [data-testid="stExpander"] summary,[data-testid="stExpander"] summary p {
+      color:#edf3ee !important;
+    }
     [data-testid="stPlotlyChart"],[data-testid="stDataFrame"] {
       background:#fff !important;
       border:1px solid #dce3ed;
-      border-radius:10px;
+      border-radius:9px;
       padding:6px;
     }
-    [data-testid="stExpander"] {
-      background:#1a2738 !important;
-      border:1px solid #344258 !important;
-      border-radius:10px;
-    }
-    [data-testid="stExpander"] summary,
-    [data-testid="stExpander"] summary p { color:#e8edf5 !important; }
     div.stButton > button,div.stDownloadButton > button {
-      border-radius:8px;
-      min-height:39px;
-      font-weight:600;
+      border-radius:7px;
+      min-height:38px;
     }
-    div.stButton > button[kind="primary"],
-    div.stDownloadButton > button[kind="primary"] {
-      background:#637fe0 !important;
-      border:1px solid #637fe0 !important;
+    div.stButton > button[kind="primary"],div.stDownloadButton > button[kind="primary"] {
+      background:#587764 !important;
+      border:1px solid #587764 !important;
       color:#fff !important;
     }
-    .page-intro {
-      background:#1b293c;
-      border:1px solid #34445c;
-      border-left:4px solid #7895f5;
-      border-radius:12px;
-      padding:21px 24px;
-      margin:0 0 18px 0;
-    }
-    .page-intro h1 { color:#f0f4fb !important; }
-    .page-intro .muted { color:#b8c5d8 !important; }
-    .eyebrow {
-      color:#91a9ff;
-      font-size:.7rem;
-      font-weight:700;
-      letter-spacing:1px;
-      text-transform:uppercase;
-    }
     [data-testid="stAlert"] {
-      border-radius:9px !important;
-      background:#1c2c42 !important;
-      border:1px solid #3a506d !important;
-      color:#e2ebf8 !important;
+      background:#263a32 !important;
+      border:1px solid #496252 !important;
+      border-radius:8px !important;
+      color:#e6eee8 !important;
     }
-    [data-testid="stAlert"] * { color:#e2ebf8 !important; }
-    hr { border-color:#344258 !important; }
+    [data-testid="stAlert"] * { color:#e6eee8 !important; }
+    hr { border-color:#40564a !important; }
     </style>
     """,
     unsafe_allow_html=True,
