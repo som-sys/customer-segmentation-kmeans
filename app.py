@@ -79,8 +79,13 @@ st.markdown(
       padding:21px 24px;
       margin:0 0 18px;
     }
-    .page-intro h1 { color:#f0f4ef !important; }
-    .page-intro h1 a { display:none !important; }
+    .page-title {
+      color:#f0f4ef !important;
+      font-size:2rem;
+      line-height:1.25;
+      font-weight:700;
+      margin:6px 0 4px 0;
+    }
     .page-intro .muted { color:#c0cec4 !important; }
     .eyebrow { color:#bdcdae; font-size:.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
 
@@ -142,7 +147,7 @@ st.markdown(
     """
     <div class="page-intro">
       <div class="eyebrow">Machine learning · Unsupervised learning</div>
-      <h1 style="margin:6px 0 4px 0;">Customer Segmentation with K-Means</h1>
+      <div class="page-title">Customer Segmentation with K-Means</div>
       <p class="muted" style="margin:0;">Explore customer groups, compare cluster quality, and understand the behaviour of each segment.</p>
     </div>
     """,
