@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -11,9 +9,6 @@ from src.segmentation import (
     segment_profile,
 )
 
-
-ROOT = Path(__file__).resolve().parent
-DEFAULT_DATA = ROOT / "data" / "mall_customers.csv"
 
 st.set_page_config(
     page_title="Customer Segmentation | K-Means",
@@ -27,43 +22,65 @@ st.markdown(
     """
     <style>
     :root {
-        --ink: #202b3c;
-        --muted: #667085;
-        --accent: #4263eb;
-        --line: #e6eaf0;
-        --surface: #ffffff;
+        --ink: #202b3c; --muted: #596579; --accent: #4968d8;
+        --line: #dce4f2; --surface: #ffffff;
     }
     html, body, [class*="css"] { font-family: Arial, sans-serif; }
-    .stApp { background: #f6f8fb; color: var(--ink); }
-    .block-container { max-width: 1240px; padding-top: 2rem; padding-bottom: 3rem; }
-    [data-testid="stHeader"] { background: rgba(246,248,251,.9); }
-    [data-testid="stSidebar"] { background: #ffffff; border-right: 1px solid var(--line); }
+    .stApp {
+        background: linear-gradient(125deg, #f1f5ff 0%, #f8f7ff 48%, #f2fbfa 100%);
+        color: var(--ink);
+    }
+    .block-container { max-width: 1320px; padding-top: 1.8rem; padding-bottom: 3rem; }
+    [data-testid="stHeader"] { background: rgba(245,248,255,.88); }
+    [data-testid="stSidebar"] {
+        background: linear-gradient(165deg, #e8efff 0%, #f1edff 58%, #e9f7f7 100%);
+        border-right: 1px solid #d5def0;
+    }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+    [data-testid="stSidebar"] [data-testid="stWidgetLabel"],
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3,
+    [data-testid="stSidebar"] span {
+        color: #26344b !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stFileUploader"] section {
+        background: rgba(255,255,255,.82);
+        border: 1px dashed #9aabd0; border-radius: 10px;
+    }
     h1, h2, h3 { color: var(--ink); letter-spacing: -.35px; }
     h1 { font-size: 2rem !important; font-weight: 700 !important; }
     [data-testid="stMetric"] {
-        background: var(--surface); border: 1px solid var(--line);
-        border-radius: 12px; padding: 15px 17px;
+        background: linear-gradient(145deg, #ffffff 0%, #f7f9ff 100%);
+        border: 1px solid var(--line); border-radius: 12px; padding: 15px 17px;
+        box-shadow: 0 3px 12px rgba(45,65,110,.045);
     }
     [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {
-        background: white; border: 1px solid var(--line);
-        border-radius: 12px; padding: 6px;
+        background: #fff; border: 1px solid var(--line);
+        border-radius: 12px; padding: 8px;
+        box-shadow: 0 3px 12px rgba(45,65,110,.04);
     }
     [data-testid="stExpander"] {
-        background: white; border: 1px solid var(--line); border-radius: 10px;
+        background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 10px;
     }
     div.stButton > button, div.stDownloadButton > button {
         border-radius: 8px; min-height: 40px; font-weight: 600;
     }
     div.stButton > button[kind="primary"],
     div.stDownloadButton > button[kind="primary"] {
-        background: var(--accent); border-color: var(--accent);
+        background: #4968d8; border-color: #4968d8; color: white;
     }
     .page-intro {
-        background: white; border: 1px solid var(--line); border-left: 4px solid var(--accent);
-        border-radius: 10px; padding: 18px 22px; margin: 0 0 22px 0;
+        background: linear-gradient(110deg, #ffffff 0%, #f2f5ff 62%, #effaf9 100%);
+        border: 1px solid #dce4f2; border-left: 5px solid #4968d8;
+        border-radius: 13px; padding: 20px 24px; margin: 0 0 24px 0;
+        box-shadow: 0 5px 18px rgba(45,65,110,.055);
     }
-    .eyebrow { color: var(--accent); font-size: .72rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
-    .muted { color: var(--muted); font-size: .9rem; }
+    .eyebrow { color: #4968d8; font-size: .72rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+    .muted { color: var(--muted); font-size: .92rem; }
+    [data-testid="stAlert"] { border-radius: 10px; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -112,24 +129,19 @@ st.markdown(
 
 with st.sidebar:
     st.title("Project controls")
-    st.caption("Choose a dataset and configure the clustering model.")
+    st.caption("Upload your own customer data and configure the clustering model.")
     st.subheader("1. Customer data")
     uploaded_file = st.file_uploader("Upload a CSV file", type=["csv"])
-    st.caption("If no file is uploaded, the included sample dataset is used.")
+    st.caption("No sample dataset is bundled. Upload a CSV to begin.")
+
+if uploaded_file is None:
+    st.info("Upload a customer CSV in the sidebar to start the analysis. Your file should contain at least two useful numeric columns.")
+    st.stop()
 
 try:
-    if uploaded_file is not None:
-        try:
-            data = read_uploaded_data(uploaded_file)
-            dataset_name = uploaded_file.name
-        except ValueError as exc:
-            st.warning(f"{exc} Using the bundled sample dataset instead.")
-            data = load_sample_data()
-            dataset_name = "Bundled sample dataset"
-    else:
-        data = load_sample_data()
-        dataset_name = "Bundled sample dataset"
-except (OSError, ValueError, pd.errors.ParserError) as exc:
+    data = read_uploaded_data(uploaded_file)
+    dataset_name = uploaded_file.name
+except ValueError as exc:
     st.error(f"Dataset loading failed: {exc}")
     st.stop()
 
