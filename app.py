@@ -54,8 +54,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# A restrained visual style: simple surfaces, one accent colour, and readable spacing.
-
 def read_uploaded_data(upload) -> pd.DataFrame:
     """Read a user CSV and remove completely blank rows."""
     try:
@@ -71,9 +69,9 @@ def read_uploaded_data(upload) -> pd.DataFrame:
     return frame
 
 
-st.caption("Machine learning · Unsupervised learning")
-st.title("Customer Segmentation with K-Means")
-st.write("Explore customer groups, compare cluster quality, and understand the behaviour of each segment.")
+st.caption("A simple way to explore customer groups")
+st.title("Customer Segmentation")
+st.write("Upload customer data, choose the details you want to compare, and see which customers have similar patterns.")
 
 if "analysis_history" not in st.session_state:
     st.session_state["analysis_history"] = []
@@ -83,10 +81,10 @@ def render_recent_panel():
     """Show recent manual segmentation runs in a separate sidebar card."""
     with st.sidebar:
         with st.container(border=True, key="recent_panel"):
-            st.markdown("**Recent runs**")
+            st.markdown("**Recent analyses**")
             history = st.session_state["analysis_history"]
             if not history:
-                st.caption("Your completed analyses will appear here.")
+                st.caption("Your recent analyses will show up here.")
             else:
                 if st.button("Clear history", key="clear_history", use_container_width=True):
                     st.session_state["analysis_history"] = []
@@ -101,15 +99,13 @@ def render_recent_panel():
 
 with st.sidebar:
     with st.container(border=True, key="project_controls_panel"):
-        st.title("Project controls")
-        st.caption("Upload your own customer data and configure the clustering model.")
-        st.subheader("1. Customer data")
-        uploaded_file = st.file_uploader("Upload a CSV file", type=["csv"])
-        st.caption("No sample dataset is bundled. Upload a CSV to begin.")
+        st.markdown("**Your data**")
+        uploaded_file = st.file_uploader("Choose a customer CSV file", type=["csv"])
+        st.caption("Start with a CSV containing at least two numeric columns.")
 
 if uploaded_file is None:
     render_recent_panel()
-    st.info("Upload a customer CSV in the sidebar to start the analysis. Your file should contain at least two useful numeric columns.")
+    st.info("Add a customer CSV from the sidebar to get started. You’ll need at least two numeric columns to compare.")
     st.stop()
 
 try:
@@ -119,23 +115,23 @@ except ValueError as exc:
     st.error(f"Dataset loading failed: {exc}")
     st.stop()
 
-st.subheader("Dataset overview")
+st.subheader("A quick look at your data")
 overview_a, overview_b, overview_c = st.columns(3)
 overview_a.metric("Customers in file", f"{len(data):,}")
 overview_b.metric("Columns", f"{len(data.columns):,}")
 overview_c.metric("Missing cells", f"{int(data.isna().sum().sum()):,}")
 
-with st.expander("Preview customer data"):
+with st.expander("Take a look at the uploaded rows"):
     st.dataframe(data.head(15), use_container_width=True, hide_index=True)
 
 numeric_columns = data.select_dtypes(include="number").columns.tolist()
 if len(numeric_columns) < 2:
-    st.warning("This dataset needs at least two numeric columns for K-Means. Please upload a suitable CSV.")
+    st.warning("This file needs at least two numeric columns before we can group the customers. Try another CSV.")
     st.stop()
 
 with st.sidebar:
     with st.container(border=True, key="clustering_settings_panel"):
-        st.subheader("2. Clustering settings")
+        st.markdown("**Choose what to compare**")
         suggested = [
             column
             for column in ["Annual Income (k$)", "Spending Score (1-100)", "Age"]
@@ -144,14 +140,14 @@ with st.sidebar:
         if len(suggested) < 2:
             suggested = numeric_columns[: min(3, len(numeric_columns))]
         features = st.multiselect(
-            "Features to use",
+            "Customer details to compare",
             options=numeric_columns,
             default=suggested,
-            help="Choose at least two numeric columns. Avoid IDs because they do not describe customer behaviour.",
+            help="Pick at least two numeric columns that describe customers. Leave out ID numbers, since they do not tell us about customer behaviour.",
         )
 
 if len(features) < 2:
-    st.info("Choose at least two numeric features in the sidebar to continue.")
+    st.info("Choose at least two customer details in the sidebar to continue.")
     st.stop()
 
 try:
@@ -213,8 +209,8 @@ if run_button:
 render_recent_panel()
 
 st.divider()
-st.subheader("Cluster evaluation")
-st.caption("Use these charts as guidance when choosing k. Neither metric alone determines the best business segmentation.")
+st.subheader("Finding a useful number of groups")
+st.caption("These two charts can help you compare different group counts. Use them as a guide, then check whether the resulting groups make sense.")
 
 try:
     evaluation = evaluate_cluster_counts(
@@ -240,7 +236,7 @@ with chart_right:
     st.plotly_chart(silhouette, use_container_width=True)
 
 st.divider()
-st.subheader("Segmentation results")
+st.subheader("Your customer groups")
 selected_score = evaluation.loc[
     evaluation["k"] == n_clusters, "silhouette_score"
 ]
@@ -250,7 +246,7 @@ result_b.metric("Customer groups", n_clusters)
 result_c.metric(
     "Silhouette score",
     f"{selected_score.iloc[0]:.3f}" if not selected_score.empty and pd.notna(selected_score.iloc[0]) else "Not available",
-    help="A higher score generally indicates better-separated clusters.",
+    help="A higher score usually means the groups are more clearly separated.",
 )
 
 if len(features) >= 2:
@@ -268,8 +264,8 @@ if len(features) >= 2:
     scatter.update_layout(template="plotly_white", margin=dict(l=18, r=18, t=55, b=18))
     st.plotly_chart(scatter, use_container_width=True)
 
-st.subheader("Segment profile")
-st.caption("Average selected feature values and customer counts for each group.")
+st.subheader("What each group looks like")
+st.caption("Compare the average values and number of customers in each group.")
 st.dataframe(profile, use_container_width=True, hide_index=True)
 
 profile_long = profile.melt(
@@ -301,5 +297,5 @@ with download_col:
         use_container_width=True,
     )
 with note_col:
-    st.caption("Segment numbers are labels, not rankings. Interpret groups using their feature averages and your knowledge of the data.")
+    st.caption("Group numbers are just labels, not rankings. Use the averages and what you know about the customers to understand each group.")
 
