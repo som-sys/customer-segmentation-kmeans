@@ -80,6 +80,7 @@ st.markdown(
       margin:0 0 18px;
     }
     .page-intro h1 { color:#f0f4ef !important; }
+    .page-intro h1 a { display:none !important; }
     .page-intro .muted { color:#c0cec4 !important; }
     .eyebrow { color:#bdcdae; font-size:.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
 
