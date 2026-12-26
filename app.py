@@ -18,132 +18,6 @@ st.set_page_config(
 )
 
 # A restrained visual style: simple surfaces, one accent colour, and readable spacing.
-st.markdown(
-    """
-    <style>
-    /* Warm forest-charcoal palette: deliberately no grid, glow, or layered gradients. */
-    .stApp, [data-testid="stAppViewContainer"] {
-      background:#182522 !important;
-      color:#e8eee9;
-      font-family:"Segoe UI",Arial,sans-serif;
-    }
-    [data-testid="stHeader"] { background:#182522 !important; }
-    [data-testid="stMain"] { background:transparent !important; }
-    .block-container { max-width:1240px; padding-top:2rem; padding-bottom:3rem; }
-
-    /* Each sidebar section is its own compact floating card. */
-    section[data-testid="stSidebar"],
-    section[data-testid="stSidebar"] > div:first-child,
-    section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
-    section[data-testid="stSidebar"] [data-testid="stSidebarHeader"],
-    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
-      background:transparent !important;
-      border:0 !important;
-      box-shadow:none !important;
-    }
-    section[data-testid="stSidebar"],
-    section[data-testid="stSidebar"] > div,
-    section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
-    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
-      border-right:0 !important;
-      border-inline-end:0 !important;
-      outline:0 !important;
-      box-shadow:none !important;
-    }
-    [data-testid="stSidebarResizer"],
-    [data-testid="stSidebarResizeHandle"] {
-      width:0 !important;
-      border:0 !important;
-      background:transparent !important;
-      box-shadow:none !important;
-    }
-    section[data-testid="stSidebar"] > div:first-child { padding:16px 12px !important; }
-    .st-key-project_controls_panel,
-    .st-key-clustering_settings_panel,
-    .st-key-cluster_run_panel,
-    .st-key-recent_panel {
-      box-sizing:border-box;
-      background:#22332d !important;
-      border:1px solid #40564a !important;
-      border-radius:15px !important;
-      box-shadow:0 8px 22px rgba(0,0,0,.18) !important;
-      padding:16px 14px !important;
-      margin:8px 0 14px !important;
-    }
-    .st-key-recent_panel { background:#263a32 !important; }
-    section[data-testid="stSidebar"] * { color:#e8eee9; }
-    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color:#b8c8be !important; }
-    section[data-testid="stSidebar"] [data-testid="stFileUploader"] section {
-      background:#293c34 !important;
-      border:1px dashed #63796b !important;
-      border-radius:8px !important;
-    }
-    section[data-testid="stSidebar"] [data-testid="stFileUploader"] button {
-      background:#3b5548 !important;
-      color:#f2f6f2 !important;
-      border:1px solid #6b8475 !important;
-    }
-
-    h1,h2,h3 { color:#edf3ee !important; }
-    p,label { color:#dce6df; }
-    [data-testid="stCaptionContainer"] p { color:#b8c8be !important; }
-    .page-intro {
-      background:rgba(34,51,45,.58);
-      border:0;
-      border-left:3px solid #a6b99a;
-      border-radius:12px;
-      padding:22px 26px;
-      margin:0 0 18px;
-      box-shadow:0 10px 28px rgba(0,0,0,.10);
-    }
-    .page-title {
-      color:#f0f4ef !important;
-      font-size:2rem;
-      line-height:1.25;
-      font-weight:700;
-      margin:6px 0 4px 0;
-    }
-    .page-intro .muted { color:#c0cec4 !important; }
-    .eyebrow { color:#bdcdae; font-size:.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
-
-    [data-testid="stMetric"],[data-testid="stExpander"] {
-      background:#22332d !important;
-      color:#edf3ee !important;
-      border:1px solid #40564a !important;
-      border-radius:9px;
-    }
-    [data-testid="stMetric"] label,[data-testid="stMetric"] [data-testid="stMetricValue"],
-    [data-testid="stExpander"] summary,[data-testid="stExpander"] summary p {
-      color:#edf3ee !important;
-    }
-    [data-testid="stPlotlyChart"],[data-testid="stDataFrame"] {
-      background:#fff !important;
-      border:1px solid #dce3ed;
-      border-radius:9px;
-      padding:6px;
-    }
-    div.stButton > button,div.stDownloadButton > button {
-      border-radius:7px;
-      min-height:38px;
-    }
-    div.stButton > button[kind="primary"],div.stDownloadButton > button[kind="primary"] {
-      background:#587764 !important;
-      border:1px solid #587764 !important;
-      color:#fff !important;
-    }
-    [data-testid="stAlert"] {
-      background:#263a32 !important;
-      border:1px solid #496252 !important;
-      border-radius:8px !important;
-      color:#e6eee8 !important;
-    }
-    [data-testid="stAlert"] * { color:#e6eee8 !important; }
-    hr { border-color:#40564a !important; }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
 
 def read_uploaded_data(upload) -> pd.DataFrame:
     """Read a user CSV and remove completely blank rows."""
@@ -160,16 +34,9 @@ def read_uploaded_data(upload) -> pd.DataFrame:
     return frame
 
 
-st.markdown(
-    """
-    <div class="page-intro">
-      <div class="eyebrow">Machine learning · Unsupervised learning</div>
-      <div class="page-title">Customer Segmentation with K-Means</div>
-      <p class="muted" style="margin:0;">Explore customer groups, compare cluster quality, and understand the behaviour of each segment.</p>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+st.caption("Machine learning · Unsupervised learning")
+st.title("Customer Segmentation with K-Means")
+st.write("Explore customer groups, compare cluster quality, and understand the behaviour of each segment.")
 
 if "analysis_history" not in st.session_state:
     st.session_state["analysis_history"] = []
