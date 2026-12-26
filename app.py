@@ -21,7 +21,7 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    :root { --ink:#e8edf5; --muted:#aeb9c9; --accent:#7895f5; --line:#2b374b; }
+    :root { --ink:#e8edf5; --muted:#b5c0d0; --accent:#7895f5; --line:#344258; }
     html, body, [class*="css"] { font-family:"Segoe UI",Arial,sans-serif; }
     .stApp, [data-testid="stAppViewContainer"] {
       background-color:#111923 !important;
@@ -35,21 +35,41 @@ st.markdown(
     [data-testid="stMain"] { background:transparent !important; }
     .block-container { max-width:1240px; padding-top:2rem; padding-bottom:3rem; }
     [data-testid="stHeader"] { background:rgba(17,25,35,.94) !important; }
+
+    /* Keep Streamlit's sidebar rail invisible. The user-content area is the floating card. */
     section[data-testid="stSidebar"] {
-      background:transparent !important; border:0 !important; box-shadow:none !important;
+      background:transparent !important;
+      border:0 !important;
+      box-shadow:none !important;
     }
     section[data-testid="stSidebar"] > div:first-child {
-      background:transparent !important; border:0 !important;
+      background:transparent !important;
+      border:0 !important;
+      box-shadow:none !important;
       padding:14px 12px !important;
     }
-    /* Style only the actual sidebar content surface; broad nested selectors create ghost cards. */
     section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+      background:transparent !important;
+      border:0 !important;
+      box-shadow:none !important;
+      padding:0 !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
+      background:transparent !important;
+      border:0 !important;
+      box-shadow:none !important;
+      min-height:0 !important;
+      padding:0 !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+      box-sizing:border-box !important;
       background:#182333 !important;
       border:1px solid #344258 !important;
       border-radius:16px !important;
-      box-shadow:0 10px 28px rgba(0,0,0,.24) !important;
-      height:calc(100vh - 28px) !important;
-      margin:0 !important;
+      box-shadow:0 12px 30px rgba(0,0,0,.28) !important;
+      margin:8px 0 20px 0 !important;
+      padding:18px 16px 22px !important;
+      min-height:360px !important;
       overflow-y:auto !important;
     }
     section[data-testid="stSidebar"] * { color:#e7edf6; }
@@ -57,54 +77,77 @@ st.markdown(
       color:#b5c0d0 !important;
     }
     section[data-testid="stSidebar"] [data-testid="stFileUploader"] section {
-      background:#202d40 !important; border:1px dashed #52647d !important;
+      background:#202d40 !important;
+      border:1px dashed #52647d !important;
       border-radius:9px !important;
     }
     section[data-testid="stSidebar"] [data-testid="stFileUploader"] button {
-      background:#30435e !important; color:#f3f6fc !important;
+      background:#30435e !important;
+      color:#f3f6fc !important;
       border:1px solid #536985 !important;
     }
+
     h1,h2,h3 { color:#edf2fa !important; letter-spacing:-.25px; }
     h1 { font-size:1.9rem !important; font-weight:700 !important; }
     h2 { font-size:1.3rem !important; }
     p, label, [data-testid="stMarkdownContainer"] { color:#dce4ef; }
     [data-testid="stCaptionContainer"] p { color:#b5c0d0 !important; font-size:.92rem; }
     [data-testid="stMetric"] {
-      background:#1a2738 !important; color:#edf2fa !important;
-      border:1px solid #344258 !important; border-radius:10px;
-      padding:14px 16px; box-shadow:0 4px 14px rgba(0,0,0,.12);
-    }
-    [data-testid="stMetric"] label,[data-testid="stMetric"] [data-testid="stMetricValue"] {
+      background:#1a2738 !important;
       color:#edf2fa !important;
+      border:1px solid #344258 !important;
+      border-radius:10px;
+      padding:14px 16px;
+      box-shadow:0 4px 14px rgba(0,0,0,.12);
     }
+    [data-testid="stMetric"] label,
+    [data-testid="stMetric"] [data-testid="stMetricValue"] { color:#edf2fa !important; }
     [data-testid="stPlotlyChart"],[data-testid="stDataFrame"] {
-      background:#fff !important; border:1px solid #dce3ed;
-      border-radius:10px; padding:6px;
+      background:#fff !important;
+      border:1px solid #dce3ed;
+      border-radius:10px;
+      padding:6px;
     }
     [data-testid="stExpander"] {
-      background:#1a2738 !important; border:1px solid #344258 !important;
+      background:#1a2738 !important;
+      border:1px solid #344258 !important;
       border-radius:10px;
     }
-    [data-testid="stExpander"] summary,[data-testid="stExpander"] summary p {
-      color:#e8edf5 !important;
-    }
+    [data-testid="stExpander"] summary,
+    [data-testid="stExpander"] summary p { color:#e8edf5 !important; }
     div.stButton > button,div.stDownloadButton > button {
-      border-radius:8px; min-height:39px; font-weight:600;
+      border-radius:8px;
+      min-height:39px;
+      font-weight:600;
     }
-    div.stButton > button[kind="primary"],div.stDownloadButton > button[kind="primary"] {
-      background:#637fe0 !important; border:1px solid #637fe0 !important; color:#fff !important;
+    div.stButton > button[kind="primary"],
+    div.stDownloadButton > button[kind="primary"] {
+      background:#637fe0 !important;
+      border:1px solid #637fe0 !important;
+      color:#fff !important;
     }
     .page-intro {
       background:#1b293c;
-      border:1px solid #34445c; border-left:4px solid #7895f5;
-      border-radius:12px; padding:21px 24px; margin:0 0 18px 0;
+      border:1px solid #34445c;
+      border-left:4px solid #7895f5;
+      border-radius:12px;
+      padding:21px 24px;
+      margin:0 0 18px 0;
     }
     .page-intro h1 { color:#f0f4fb !important; }
     .page-intro .muted { color:#b8c5d8 !important; }
-    .eyebrow { color:#91a9ff; font-size:.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+    .eyebrow {
+      color:#91a9ff;
+      font-size:.7rem;
+      font-weight:700;
+      letter-spacing:1px;
+      text-transform:uppercase;
+    }
     [data-testid="stAlert"] {
-      border-radius:9px !important; background:#1c2c42 !important;
-      border:1px solid #3a506d !important; color:#e2ebf8 !important;
+      border-radius:9px !important;
+      background:#1c2c42 !important;
+      border:1px solid #3a506d !important;
+      color:#e2ebf8 !important;
     }
     [data-testid="stAlert"] * { color:#e2ebf8 !important; }
     hr { border-color:#344258 !important; }
