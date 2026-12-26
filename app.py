@@ -88,12 +88,13 @@ st.markdown(
     p,label { color:#dce6df; }
     [data-testid="stCaptionContainer"] p { color:#b8c8be !important; }
     .page-intro {
-      background:#22332d;
-      border:1px solid #40564a;
-      border-left:4px solid #a6b99a;
-      border-radius:10px;
-      padding:21px 24px;
+      background:rgba(34,51,45,.58);
+      border:0;
+      border-left:3px solid #a6b99a;
+      border-radius:12px;
+      padding:22px 26px;
       margin:0 0 18px;
+      box-shadow:0 10px 28px rgba(0,0,0,.10);
     }
     .page-title {
       color:#f0f4ef !important;
