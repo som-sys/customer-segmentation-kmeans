@@ -66,10 +66,13 @@ if len(clean_data) <= n_clusters:
     st.warning("There must be more complete unique rows than the selected number of clusters.")
     st.stop()
 
-if run_button or "segmentation_result" not in st.session_state or st.session_state.get("last_config") != (tuple(features), n_clusters, len(data)):
+data_fingerprint = int(pd.util.hash_pandas_object(data, index=True).sum())
+config = (tuple(features), n_clusters, data_fingerprint)
+
+if run_button or "segmentation_result" not in st.session_state or st.session_state.get("last_config") != config:
     try:
         st.session_state["segmentation_result"] = fit_kmeans(data, features, n_clusters=n_clusters)
-        st.session_state["last_config"] = (tuple(features), n_clusters, len(data))
+        st.session_state["last_config"] = config
     except ValueError as exc:
         st.error(str(exc))
         st.stop()
@@ -97,7 +100,6 @@ st.caption("Use both charts as guidance. The best k also depends on whether the 
 st.subheader("4. Customer segments")
 count_col, score_col = st.columns(2)
 count_col.metric("Customers clustered", f"{len(result.customers):,}")
-score = result.model.score(result.scaled_features)
 score_col.metric("Selected clusters", n_clusters)
 
 if len(features) >= 2:
