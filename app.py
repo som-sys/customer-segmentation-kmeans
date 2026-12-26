@@ -44,6 +44,7 @@ st.markdown(
     section[data-testid="stSidebar"] > div:first-child { padding:16px 12px !important; }
     .st-key-project_controls_panel,
     .st-key-clustering_settings_panel,
+    .st-key-cluster_run_panel,
     .st-key-recent_panel {
       box-sizing:border-box;
       background:#22332d !important;
@@ -239,7 +240,7 @@ if max_k < 2:
     st.stop()
 
 with st.sidebar:
-    with st.container(border=True, key="clustering_settings_panel"):
+    with st.container(border=True, key="cluster_run_panel"):
         n_clusters = st.slider(
             "Number of clusters (k)",
             min_value=2,
