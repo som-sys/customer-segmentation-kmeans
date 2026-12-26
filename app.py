@@ -17,6 +17,27 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+# Minimal page background and softly elevated sidebar cards.
+st.markdown(
+    """
+    <style>
+    .stApp {
+        background: #f5f6f8;
+    }
+    [data-testid="stSidebar"] {
+        background: #eef0f3;
+    }
+    [data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 5px 18px rgba(25, 35, 50, 0.07);
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 # A restrained visual style: simple surfaces, one accent colour, and readable spacing.
 
 def read_uploaded_data(upload) -> pd.DataFrame:
