@@ -87,20 +87,6 @@ st.markdown(
 )
 
 
-def load_sample_data() -> pd.DataFrame:
-    """Load the bundled example dataset using a path relative to this file."""
-    if not DEFAULT_DATA.is_file():
-        raise FileNotFoundError(
-            "The sample dataset is missing. Make sure data/mall_customers.csv "
-            "is included in the deployed repository."
-        )
-    sample = pd.read_csv(DEFAULT_DATA)
-    sample = sample.dropna(how="all")
-    if sample.empty:
-        raise ValueError("The bundled sample dataset contains no customer rows.")
-    return sample
-
-
 def read_uploaded_data(upload) -> pd.DataFrame:
     """Read a user CSV and remove completely blank rows."""
     try:
