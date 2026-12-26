@@ -17,21 +17,35 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Minimal page background and softly elevated sidebar cards.
+# Dark glass background with softly floating sidebar panels.
 st.markdown(
     """
     <style>
     .stApp {
-        background: #f5f6f8;
+        background:
+            radial-gradient(ellipse at 15% 0%, rgba(70, 75, 90, 0.24), transparent 42%),
+            linear-gradient(145deg, #090a0d 0%, #111318 52%, #08090b 100%);
+        color: #f1f2f4;
     }
     [data-testid="stSidebar"] {
-        background: #eef0f3;
+        background: rgba(8, 9, 12, 0.72);
+        border-right: 1px solid rgba(255, 255, 255, 0.07);
     }
     [data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 14px;
-        box-shadow: 0 5px 18px rgba(25, 35, 50, 0.07);
+        background: rgba(255, 255, 255, 0.065);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+    [data-testid="stMarkdownContainer"] p,
+    [data-testid="stMarkdownContainer"] li,
+    [data-testid="stCaptionContainer"] {
+        color: #c5c8d0;
+    }
+    h1, h2, h3, label {
+        color: #f1f2f4 !important;
     }
     </style>
     """,
