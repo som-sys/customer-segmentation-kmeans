@@ -31,26 +31,29 @@ st.markdown(
     [data-testid="stMain"] { background:transparent !important; }
     .block-container { max-width:1240px; padding-top:2rem; padding-bottom:3rem; }
 
-    /* Transparent Streamlit rail + one inset floating controls card. */
+    /* Each sidebar section is its own compact floating card. */
     section[data-testid="stSidebar"],
     section[data-testid="stSidebar"] > div:first-child,
     section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
-    section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
+    section[data-testid="stSidebar"] [data-testid="stSidebarHeader"],
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
       background:transparent !important;
       border:0 !important;
       box-shadow:none !important;
     }
     section[data-testid="stSidebar"] > div:first-child { padding:16px 12px !important; }
-    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+    .st-key-project_controls_panel,
+    .st-key-clustering_settings_panel,
+    .st-key-recent_panel {
       box-sizing:border-box;
-      margin:8px 0 20px !important;
-      padding:18px 16px 22px !important;
-      min-height:360px;
       background:#22332d !important;
       border:1px solid #40564a !important;
       border-radius:15px !important;
       box-shadow:0 8px 22px rgba(0,0,0,.18) !important;
+      padding:16px 14px !important;
+      margin:8px 0 14px !important;
     }
+    .st-key-recent_panel { background:#263a32 !important; }
     section[data-testid="stSidebar"] * { color:#e8eee9; }
     section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color:#b8c8be !important; }
     section[data-testid="stSidebar"] [data-testid="stFileUploader"] section {
@@ -144,14 +147,40 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+if "analysis_history" not in st.session_state:
+    st.session_state["analysis_history"] = []
+
+
+def render_recent_panel():
+    """Show recent manual segmentation runs in a separate sidebar card."""
+    with st.sidebar:
+        with st.container(border=True, key="recent_panel"):
+            st.markdown("**Recent runs**")
+            history = st.session_state["analysis_history"]
+            if not history:
+                st.caption("Your completed analyses will appear here.")
+            else:
+                if st.button("Clear history", key="clear_history", use_container_width=True):
+                    st.session_state["analysis_history"] = []
+                    st.rerun()
+                for item in history[:5]:
+                    st.write(f"**{item['Dataset']}**")
+                    st.caption(
+                        f"k = {item['k']} · {item['Customers']} customers"
+                    )
+                    st.caption(item["Time"])
+
+
 with st.sidebar:
-    st.title("Project controls")
-    st.caption("Upload your own customer data and configure the clustering model.")
-    st.subheader("1. Customer data")
-    uploaded_file = st.file_uploader("Upload a CSV file", type=["csv"])
-    st.caption("No sample dataset is bundled. Upload a CSV to begin.")
+    with st.container(border=True, key="project_controls_panel"):
+        st.title("Project controls")
+        st.caption("Upload your own customer data and configure the clustering model.")
+        st.subheader("1. Customer data")
+        uploaded_file = st.file_uploader("Upload a CSV file", type=["csv"])
+        st.caption("No sample dataset is bundled. Upload a CSV to begin.")
 
 if uploaded_file is None:
+    render_recent_panel()
     st.info("Upload a customer CSV in the sidebar to start the analysis. Your file should contain at least two useful numeric columns.")
     st.stop()
 
@@ -177,21 +206,21 @@ if len(numeric_columns) < 2:
     st.stop()
 
 with st.sidebar:
-    st.divider()
-    st.subheader("2. Clustering settings")
-    suggested = [
-        column
-        for column in ["Annual Income (k$)", "Spending Score (1-100)", "Age"]
-        if column in numeric_columns
-    ]
-    if len(suggested) < 2:
-        suggested = numeric_columns[: min(3, len(numeric_columns))]
-    features = st.multiselect(
-        "Features to use",
-        options=numeric_columns,
-        default=suggested,
-        help="Choose at least two numeric columns. Avoid IDs because they do not describe customer behaviour.",
-    )
+    with st.container(border=True, key="clustering_settings_panel"):
+        st.subheader("2. Clustering settings")
+        suggested = [
+            column
+            for column in ["Annual Income (k$)", "Spending Score (1-100)", "Age"]
+            if column in numeric_columns
+        ]
+        if len(suggested) < 2:
+            suggested = numeric_columns[: min(3, len(numeric_columns))]
+        features = st.multiselect(
+            "Features to use",
+            options=numeric_columns,
+            default=suggested,
+            help="Choose at least two numeric columns. Avoid IDs because they do not describe customer behaviour.",
+        )
 
 if len(features) < 2:
     st.info("Choose at least two numeric features in the sidebar to continue.")
@@ -210,14 +239,15 @@ if max_k < 2:
     st.stop()
 
 with st.sidebar:
-    n_clusters = st.slider(
-        "Number of clusters (k)",
-        min_value=2,
-        max_value=max_k,
-        value=min(5, max_k),
-        help="Try a few values and compare the Elbow and Silhouette charts.",
-    )
-    run_button = st.button("Run segmentation", type="primary", use_container_width=True)
+    with st.container(border=True, key="clustering_settings_panel"):
+        n_clusters = st.slider(
+            "Number of clusters (k)",
+            min_value=2,
+            max_value=max_k,
+            value=min(5, max_k),
+            help="Try a few values and compare the Elbow and Silhouette charts.",
+        )
+        run_button = st.button("Run segmentation", type="primary", use_container_width=True)
 
 data_hash = int(pd.util.hash_pandas_object(data, index=True).sum())
 config = (tuple(features), n_clusters, data_hash)
@@ -238,11 +268,7 @@ if (
 result = st.session_state["segmentation_result"]
 profile = segment_profile(result)
 
-# Keep a short, session-only record of explicit runs. Use Streamlit text elements
-# rather than injecting uploaded filenames into custom HTML.
-if "analysis_history" not in st.session_state:
-    st.session_state["analysis_history"] = []
-
+# Keep a short, session-only record of explicit runs.
 if run_button:
     st.session_state["analysis_history"].insert(
         0,
@@ -255,6 +281,8 @@ if run_button:
         },
     )
     st.session_state["analysis_history"] = st.session_state["analysis_history"][:8]
+
+render_recent_panel()
 
 st.divider()
 st.subheader("Cluster evaluation")
@@ -347,16 +375,3 @@ with download_col:
 with note_col:
     st.caption("Segment numbers are labels, not rankings. Interpret groups using their feature averages and your knowledge of the data.")
 
-with st.expander("Recent analyses"):
-    history = st.session_state["analysis_history"]
-    if not history:
-        st.caption("No manual runs in this browser session yet.")
-    else:
-        history_top, history_clear = st.columns([4, 1])
-        with history_top:
-            st.caption("Recent runs are stored only for this active browser session.")
-        with history_clear:
-            if st.button("Clear", key="clear_history"):
-                st.session_state["analysis_history"] = []
-                st.rerun()
-        st.dataframe(pd.DataFrame(history), use_container_width=True, hide_index=True)
