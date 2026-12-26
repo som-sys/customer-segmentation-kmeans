@@ -37,6 +37,20 @@ st.markdown(
     [data-testid="stHeader"] { background:rgba(17,25,35,.94) !important; }
 
     /* Keep Streamlit's sidebar rail invisible. The user-content area is the floating card. */
+    /* Hide Streamlit's built-in sidebar separator and resize handle. */
+    [data-testid="stSidebar"],
+    section[data-testid="stSidebar"] {
+      border-right:0 !important;
+      outline:0 !important;
+    }
+    [data-testid="stSidebar"]::after,
+    [data-testid="stSidebar"]::before,
+    [data-testid="stSidebarResizer"],
+    [data-testid="stSidebarResizeHandle"] {
+      display:none !important;
+      border:0 !important;
+      box-shadow:none !important;
+    }
     section[data-testid="stSidebar"] {
       background:transparent !important;
       border:0 !important;
