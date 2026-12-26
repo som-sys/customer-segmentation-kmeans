@@ -4,7 +4,7 @@ A focused unsupervised machine-learning project that groups customers by purchas
 
 ## What this project does
 
-- Loads the included sample customer dataset or a CSV uploaded by the user.
+- Loads a customer dataset supplied by the user as a CSV upload.
 - Lets users choose numeric features and scales them before clustering.
 - Uses the Elbow Method (inertia) and Silhouette Score to compare candidate cluster counts.
 - Fits K-Means and assigns each customer a segment.
