@@ -4,349 +4,330 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from src.segmentation import evaluate_cluster_counts, fit_kmeans, prepare_features, segment_profile
+from src.segmentation import (
+    evaluate_cluster_counts,
+    fit_kmeans,
+    prepare_features,
+    segment_profile,
+)
 
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent
 DEFAULT_DATA = ROOT / "data" / "mall_customers.csv"
 
 st.set_page_config(
-    page_title="Segment Studio | Customer Intelligence",
-    page_icon="✳️",
+    page_title="Customer Segmentation | K-Means",
+    page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# Visual layer only: the segmentation workflow and calculations remain unchanged.
+# A restrained visual style: simple surfaces, one accent colour, and readable spacing.
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
-
     :root {
-        --ink: #17243a;
-        --muted: #718096;
-        --accent: #6658e8;
-        --accent-soft: #eeecff;
-        --line: #e8edf5;
+        --ink: #202b3c;
+        --muted: #667085;
+        --accent: #4263eb;
+        --line: #e6eaf0;
         --surface: #ffffff;
     }
-    html, body, [class*="css"] {
-        font-family: 'DM Sans', sans-serif;
-    }
-    .stApp {
-        background:
-          radial-gradient(ellipse at 8% 0%, rgba(126,112,255,.17), transparent 34%),
-          radial-gradient(ellipse at 94% 18%, rgba(47,190,183,.13), transparent 30%),
-          linear-gradient(135deg, #f7f8ff 0%, #eef2ff 48%, #f8faff 100%);
-        color: var(--ink);
-    }
-    [data-testid="stHeader"] { background: rgba(247,248,255,.72); }
-    /* Turn Streamlit's standard sidebar into a floating glass panel. */
-    [data-testid="stSidebar"] {
-        background: linear-gradient(165deg, #17243d 0%, #202f50 58%, #403b79 100%);
-        border: 1px solid rgba(255,255,255,.14);
-        border-radius: 22px;
-        box-shadow: 0 18px 50px rgba(27,38,75,.24);
-        margin: 14px 0 14px 12px;
-        overflow: hidden;
-    }
-    [data-testid="stSidebar"] > div:first-child { padding-top: 1.3rem; }
-    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: .8rem; }
-    [data-testid="stSidebar"] * { color: #e8edfa; }
-    [data-testid="stSidebar"] [data-testid="stFileUploader"] {
-        background: #1b2940; border: 1px dashed #53627d; border-radius: 12px; padding: 10px;
-    }
-    [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
-        color: #aebbd2 !important; font-size: .82rem; font-weight: 600;
-    }
-    [data-testid="stSidebar"] hr { border-color: #34435b; }
-    .block-container { padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1440px; }
-    h1, h2, h3 { font-family: 'Manrope', sans-serif !important; color: var(--ink); }
-    h1 { letter-spacing: -1.4px; font-weight: 800 !important; }
-    h2, h3 { letter-spacing: -.4px; }
+    html, body, [class*="css"] { font-family: Arial, sans-serif; }
+    .stApp { background: #f6f8fb; color: var(--ink); }
+    .block-container { max-width: 1240px; padding-top: 2rem; padding-bottom: 3rem; }
+    [data-testid="stHeader"] { background: rgba(246,248,251,.9); }
+    [data-testid="stSidebar"] { background: #ffffff; border-right: 1px solid var(--line); }
+    h1, h2, h3 { color: var(--ink); letter-spacing: -.35px; }
+    h1 { font-size: 2rem !important; font-weight: 700 !important; }
     [data-testid="stMetric"] {
         background: var(--surface); border: 1px solid var(--line);
-        padding: 17px 19px; border-radius: 15px;
-        box-shadow: 0 5px 18px rgba(31,48,79,.035);
+        border-radius: 12px; padding: 15px 17px;
     }
-    [data-testid="stMetricLabel"] p { color: var(--muted) !important; font-weight: 600; }
-    [data-testid="stMetricValue"] { color: var(--ink); font-family: 'Manrope', sans-serif; }
     [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {
         background: white; border: 1px solid var(--line);
-        border-radius: 15px; padding: 8px;
-        box-shadow: 0 5px 18px rgba(31,48,79,.035);
+        border-radius: 12px; padding: 6px;
     }
     [data-testid="stExpander"] {
-        background: white; border: 1px solid var(--line); border-radius: 12px;
-    }
-    .hero {
-        position: relative; overflow: hidden;
-        background:
-          radial-gradient(circle at 82% 12%, rgba(129,119,255,.55), transparent 28%),
-          radial-gradient(circle at 8% 100%, rgba(32,194,183,.28), transparent 34%),
-          linear-gradient(118deg, #121d34 0%, #293d68 48%, #6656c9 100%);
-        border: 1px solid rgba(255,255,255,.2);
-        border-radius: 24px; padding: 34px 36px; color: white;
-        margin: 0 0 26px 0; box-shadow: 0 20px 48px rgba(48,55,119,.2);
-    }
-    .hero:after {
-        content: ""; position: absolute; width: 220px; height: 220px;
-        right: -55px; top: -95px; border-radius: 50%;
-        border: 1px solid rgba(255,255,255,.18);
-        box-shadow: 0 0 0 22px rgba(255,255,255,.035), 0 0 0 48px rgba(255,255,255,.025);
-        pointer-events: none;
-    }
-    .history-card {
-        background: linear-gradient(120deg, rgba(255,255,255,.96), rgba(244,246,255,.92));
-        border: 1px solid rgba(113,128,150,.18); border-radius: 17px;
-        padding: 16px 18px; box-shadow: 0 10px 28px rgba(40,54,100,.07);
-        margin: 8px 0;
-    }
-    .history-title { color: #1d2b45; font-weight: 700; font-size: .94rem; }
-    .history-meta { color: #718096; font-size: .78rem; margin-top: 4px; }
-    [data-testid="stMetric"] {
-        background: linear-gradient(145deg, #fff 0%, #f7f8ff 100%);
-        border: 1px solid rgba(113,128,150,.18);
-        box-shadow: 0 10px 28px rgba(40,54,100,.06);
-    }
-    .hero-kicker {
-        color: #c8c5ff; font-size: .72rem; font-weight: 700;
-        letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;
-    }
-    .hero-title {
-        color: white; font: 800 2rem 'Manrope', sans-serif;
-        letter-spacing: -1px; margin: 0 0 7px 0;
-    }
-    .hero-copy { color: #d7deef; font-size: .98rem; margin: 0; }
-    .section-label {
-        color: var(--accent); font-size: .72rem; font-weight: 700;
-        letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: 3px;
-    }
-    .section-heading {
-        font: 800 1.28rem 'Manrope', sans-serif; color: var(--ink);
-        letter-spacing: -.5px; margin: 0 0 13px 0;
-    }
-    .hint {
-        color: var(--muted); font-size: .86rem; margin: -5px 0 14px 0;
+        background: white; border: 1px solid var(--line); border-radius: 10px;
     }
     div.stButton > button, div.stDownloadButton > button {
-        border-radius: 10px; font-weight: 700; min-height: 42px;
+        border-radius: 8px; min-height: 40px; font-weight: 600;
     }
-    div.stButton > button[kind="primary"], div.stDownloadButton > button[kind="primary"] {
+    div.stButton > button[kind="primary"],
+    div.stDownloadButton > button[kind="primary"] {
         background: var(--accent); border-color: var(--accent);
     }
-    div.stButton > button:hover, div.stDownloadButton > button:hover {
-        border-color: #5146c9; color: #5146c9;
+    .page-intro {
+        background: white; border: 1px solid var(--line); border-left: 4px solid var(--accent);
+        border-radius: 10px; padding: 18px 22px; margin: 0 0 22px 0;
     }
-    [data-testid="stAlert"] { border-radius: 12px; }
+    .eyebrow { color: var(--accent); font-size: .72rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+    .muted { color: var(--muted); font-size: .9rem; }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
+
+def load_sample_data() -> pd.DataFrame:
+    """Load the bundled example dataset using a path relative to this file."""
+    if not DEFAULT_DATA.is_file():
+        raise FileNotFoundError(
+            "The sample dataset is missing. Make sure data/mall_customers.csv "
+            "is included in the deployed repository."
+        )
+    sample = pd.read_csv(DEFAULT_DATA)
+    sample = sample.dropna(how="all")
+    if sample.empty:
+        raise ValueError("The bundled sample dataset contains no customer rows.")
+    return sample
+
+
+def read_uploaded_data(upload) -> pd.DataFrame:
+    """Read a user CSV and remove completely blank rows."""
+    try:
+        frame = pd.read_csv(upload)
+    except pd.errors.EmptyDataError as exc:
+        raise ValueError("The uploaded CSV is empty or has no header row.") from exc
+    except (UnicodeDecodeError, pd.errors.ParserError) as exc:
+        raise ValueError(f"Could not read this CSV: {exc}") from exc
+
+    frame = frame.dropna(how="all")
+    if frame.empty:
+        raise ValueError("The uploaded CSV has column headings but no customer rows.")
+    return frame
+
+
 st.markdown(
     """
-    <div class="hero">
-      <div class="hero-kicker">Customer intelligence · Unsupervised learning</div>
-      <div class="hero-title">Understand your customers.</div>
-      <p class="hero-copy">Find meaningful customer groups, explore their behaviour, and turn raw data into clearer decisions.</p>
+    <div class="page-intro">
+      <div class="eyebrow">Machine learning · Unsupervised learning</div>
+      <h1 style="margin:6px 0 4px 0;">Customer Segmentation with K-Means</h1>
+      <p class="muted" style="margin:0;">Explore customer groups, compare cluster quality, and understand the behaviour of each segment.</p>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
 with st.sidebar:
-    st.markdown("## ✳️ Segment Studio")
-    st.caption("CUSTOMER ANALYTICS WORKSPACE")
-    st.divider()
-    st.header("01 · Your data")
-    uploaded_file = st.file_uploader("Upload a customer CSV", type=["csv"])
-    st.caption("Your data stays in this local app. Without an upload, the included sample dataset loads automatically.")
-
-def load_sample_data():
-    if not DEFAULT_DATA.exists():
-        st.error("The built-in sample dataset is missing. Check that data/mall_customers.csv is included in the deployment.")
-        st.stop()
-    sample = pd.read_csv(DEFAULT_DATA)
-    if sample.empty:
-        st.error("The built-in sample dataset is empty. Please restore data/mall_customers.csv in the repository.")
-        st.stop()
-    return sample
-
+    st.title("Project controls")
+    st.caption("Choose a dataset and configure the clustering model.")
+    st.subheader("1. Customer data")
+    uploaded_file = st.file_uploader("Upload a CSV file", type=["csv"])
+    st.caption("If no file is uploaded, the included sample dataset is used.")
 
 try:
     if uploaded_file is not None:
         try:
-            data = pd.read_csv(uploaded_file)
-        except pd.errors.EmptyDataError:
-            data = pd.DataFrame()
-
-        if data.empty:
-            st.warning(
-                "The uploaded CSV contains no customer rows. The dashboard is using "
-                "the included sample dataset instead. Upload a CSV with data rows to analyse your own customers."
-            )
-            uploaded_file = None
+            data = read_uploaded_data(uploaded_file)
+            dataset_name = uploaded_file.name
+        except ValueError as exc:
+            st.warning(f"{exc} Using the bundled sample dataset instead.")
             data = load_sample_data()
+            dataset_name = "Bundled sample dataset"
     else:
         data = load_sample_data()
-except Exception as exc:
-    st.error(f"Could not load the dataset: {exc}")
+        dataset_name = "Bundled sample dataset"
+except (OSError, ValueError, pd.errors.ParserError) as exc:
+    st.error(f"Dataset loading failed: {exc}")
     st.stop()
 
-st.markdown('<div class="section-label">At a glance</div><div class="section-heading">Dataset overview</div>', unsafe_allow_html=True)
-metric1, metric2, metric3 = st.columns(3)
-metric1.metric("Total customers", f"{len(data):,}", help="Number of rows in the selected dataset.")
-metric2.metric("Available attributes", len(data.columns), help="Number of columns in the selected dataset.")
-metric3.metric("Missing values", f"{int(data.isna().sum().sum()):,}", help="Total blank cells across the dataset.")
+st.subheader("Dataset overview")
+overview_a, overview_b, overview_c = st.columns(3)
+overview_a.metric("Customers in file", f"{len(data):,}")
+overview_b.metric("Columns", f"{len(data.columns):,}")
+overview_c.metric("Missing cells", f"{int(data.isna().sum().sum()):,}")
 
-with st.expander("Explore raw customer data"):
-    st.dataframe(data.head(20), use_container_width=True)
+with st.expander("Preview customer data"):
+    st.dataframe(data.head(15), use_container_width=True, hide_index=True)
 
 numeric_columns = data.select_dtypes(include="number").columns.tolist()
 if len(numeric_columns) < 2:
-    st.warning("Your CSV needs at least two numeric columns to run K-Means.")
+    st.warning("This dataset needs at least two numeric columns for K-Means. Please upload a suitable CSV.")
     st.stop()
 
 with st.sidebar:
     st.divider()
-    st.header("02 · Model setup")
-    default_features = [c for c in ["Annual Income (k$)", "Spending Score (1-100)", "Age"] if c in numeric_columns]
-    if len(default_features) < 2:
-        default_features = numeric_columns[: min(3, len(numeric_columns))]
-    features = st.multiselect("Attributes for clustering", numeric_columns, default=default_features)
-    max_allowed = max(2, min(10, len(data.drop_duplicates()) - 1))
-    n_clusters = st.slider("Number of customer groups (k)", min_value=2, max_value=max_allowed, value=min(5, max_allowed))
-    run_button = st.button("✦  Run segmentation", type="primary", use_container_width=True)
-    st.caption("K-Means groups customers based on similarity across the selected numeric attributes.")
+    st.subheader("2. Clustering settings")
+    suggested = [
+        column
+        for column in ["Annual Income (k$)", "Spending Score (1-100)", "Age"]
+        if column in numeric_columns
+    ]
+    if len(suggested) < 2:
+        suggested = numeric_columns[: min(3, len(numeric_columns))]
+    features = st.multiselect(
+        "Features to use",
+        options=numeric_columns,
+        default=suggested,
+        help="Choose at least two numeric columns. Avoid IDs because they do not describe customer behaviour.",
+    )
 
 if len(features) < 2:
-    st.info("Select at least two numeric attributes in the sidebar to continue.")
+    st.info("Choose at least two numeric features in the sidebar to continue.")
     st.stop()
 
 try:
-    clean_data, scaled, _ = prepare_features(data, features)
+    clean_data, scaled_features, _ = prepare_features(data, features)
 except ValueError as exc:
-    st.error(str(exc))
+    st.error(f"These features cannot be used: {exc}")
     st.stop()
 
-if len(clean_data) <= n_clusters:
-    st.warning("There must be more complete unique rows than the selected number of clusters.")
+# Derive the slider range from rows that actually survive feature cleaning.
+max_k = min(10, len(clean_data) - 1)
+if max_k < 2:
+    st.error("At least three complete, unique customer rows are required after cleaning the selected features.")
     st.stop()
 
-data_fingerprint = int(pd.util.hash_pandas_object(data, index=True).sum())
-config = (tuple(features), n_clusters, data_fingerprint)
+with st.sidebar:
+    n_clusters = st.slider(
+        "Number of clusters (k)",
+        min_value=2,
+        max_value=max_k,
+        value=min(5, max_k),
+        help="Try a few values and compare the Elbow and Silhouette charts.",
+    )
+    run_button = st.button("Run segmentation", type="primary", use_container_width=True)
 
-if run_button or "segmentation_result" not in st.session_state or st.session_state.get("last_config") != config:
+data_hash = int(pd.util.hash_pandas_object(data, index=True).sum())
+config = (tuple(features), n_clusters, data_hash)
+if (
+    run_button
+    or "segmentation_result" not in st.session_state
+    or st.session_state.get("last_config") != config
+):
     try:
-        st.session_state["segmentation_result"] = fit_kmeans(data, features, n_clusters=n_clusters)
+        st.session_state["segmentation_result"] = fit_kmeans(
+            data, features, n_clusters=n_clusters
+        )
         st.session_state["last_config"] = config
     except ValueError as exc:
-        st.error(str(exc))
+        st.error(f"Could not fit K-Means: {exc}")
         st.stop()
 
 result = st.session_state["segmentation_result"]
 profile = segment_profile(result)
 
-# Keep a lightweight per-session history of explicit analysis runs.
+# Keep a short, session-only record of explicit runs. Use Streamlit text elements
+# rather than injecting uploaded filenames into custom HTML.
 if "analysis_history" not in st.session_state:
     st.session_state["analysis_history"] = []
 
 if run_button:
-    history_item = {
-        "Dataset": uploaded_file.name if uploaded_file else "Built-in mall customers sample",
-        "Attributes": ", ".join(features),
-        "Groups (k)": n_clusters,
-        "Customers": len(result.customers),
-        "Run time": pd.Timestamp.now().strftime("%d %b %Y, %I:%M %p"),
-    }
-    st.session_state["analysis_history"].insert(0, history_item)
-    st.session_state["analysis_history"] = st.session_state["analysis_history"][:12]
-
-st.markdown('<div class="section-label">Workspace activity</div><div class="section-heading">Recent analyses</div>', unsafe_allow_html=True)
-st.markdown('<p class="hint">A private activity trail of the datasets and clustering setups run in this browser session.</p>', unsafe_allow_html=True)
-with st.container():
-    history = st.session_state["analysis_history"]
-    if history:
-        history_left, history_right = st.columns([5, 1])
-        with history_left:
-            st.caption(f"{len(history)} recent run(s) · newest first")
-        with history_right:
-            if st.button("Clear history", key="clear_analysis_history", use_container_width=True):
-                st.session_state["analysis_history"] = []
-                st.rerun()
-        for item in history:
-            st.markdown(
-                f'<div class="history-card"><div class="history-title">{item["Dataset"]}</div>'
-                f'<div class="history-meta">{item["Run time"]} &nbsp;·&nbsp; {item["Customers"]:,} customers '
-                f'&nbsp;·&nbsp; k = {item["Groups (k)"]}</div>'
-                f'<div class="history-meta">Attributes: {item["Attributes"]}</div></div>',
-                unsafe_allow_html=True,
-            )
-    else:
-        st.info("No analysis runs saved yet. Choose your attributes and click “Run segmentation” to add the first entry.")
+    st.session_state["analysis_history"].insert(
+        0,
+        {
+            "Dataset": dataset_name,
+            "Features": ", ".join(features),
+            "k": n_clusters,
+            "Customers": len(result.customers),
+            "Time": pd.Timestamp.now().strftime("%d %b %Y, %I:%M %p"),
+        },
+    )
+    st.session_state["analysis_history"] = st.session_state["analysis_history"][:8]
 
 st.divider()
-st.markdown('<div class="section-label">Model quality</div><div class="section-heading">Find a useful number of segments</div>', unsafe_allow_html=True)
-st.markdown('<p class="hint">Compare compactness and separation to understand which cluster count may work best for your data.</p>', unsafe_allow_html=True)
-with st.spinner("Comparing candidate cluster counts..."):
-    evaluation = evaluate_cluster_counts(scaled, min_k=2, max_k=min(10, len(clean_data) - 1))
+st.subheader("Cluster evaluation")
+st.caption("Use these charts as guidance when choosing k. Neither metric alone determines the best business segmentation.")
 
-left, right = st.columns(2)
-with left:
-    fig_elbow = px.line(evaluation, x="k", y="inertia", markers=True, title="Elbow method")
-    fig_elbow.update_traces(line=dict(color="#6658e8", width=3), marker=dict(size=8))
-    fig_elbow.update_layout(template="plotly_white", xaxis_title="Number of clusters (k)", yaxis_title="Inertia", title_font=dict(size=16))
-    st.plotly_chart(fig_elbow, use_container_width=True)
-with right:
-    fig_sil = px.line(evaluation, x="k", y="silhouette_score", markers=True, title="Silhouette score")
-    fig_sil.update_traces(line=dict(color="#16a6a0", width=3), marker=dict(size=8))
-    fig_sil.update_layout(template="plotly_white", xaxis_title="Number of clusters (k)", yaxis_title="Silhouette score", title_font=dict(size=16))
-    st.plotly_chart(fig_sil, use_container_width=True)
+try:
+    evaluation = evaluate_cluster_counts(
+        scaled_features, min_k=2, max_k=max_k
+    )
+except ValueError as exc:
+    st.error(f"Could not evaluate cluster counts: {exc}")
+    st.stop()
 
-st.caption("Use both charts as guidance. The best k also depends on whether the resulting customer profiles are useful and interpretable.")
+chart_left, chart_right = st.columns(2)
+with chart_left:
+    elbow = px.line(evaluation, x="k", y="inertia", markers=True, title="Elbow method")
+    elbow.update_traces(line=dict(color="#4263eb", width=2.5), marker=dict(size=7))
+    elbow.update_layout(template="plotly_white", margin=dict(l=18, r=18, t=55, b=18),
+                        xaxis_title="Number of clusters (k)", yaxis_title="Inertia")
+    st.plotly_chart(elbow, use_container_width=True)
+with chart_right:
+    silhouette = px.line(evaluation, x="k", y="silhouette_score", markers=True,
+                         title="Silhouette score")
+    silhouette.update_traces(line=dict(color="#159a8c", width=2.5), marker=dict(size=7))
+    silhouette.update_layout(template="plotly_white", margin=dict(l=18, r=18, t=55, b=18),
+                             xaxis_title="Number of clusters (k)", yaxis_title="Silhouette score")
+    st.plotly_chart(silhouette, use_container_width=True)
 
 st.divider()
-st.markdown('<div class="section-label">Your results</div><div class="section-heading">Customer segments</div>', unsafe_allow_html=True)
-count_col, cluster_col, score_col = st.columns(3)
-count_col.metric("Customers segmented", f"{len(result.customers):,}")
-cluster_col.metric("Customer groups", n_clusters)
-selected_score = evaluation.loc[evaluation["k"] == n_clusters, "silhouette_score"]
-score_col.metric("Silhouette score", f"{selected_score.iloc[0]:.3f}" if not selected_score.empty else "—", help="A higher score generally indicates better-separated clusters.")
+st.subheader("Segmentation results")
+selected_score = evaluation.loc[
+    evaluation["k"] == n_clusters, "silhouette_score"
+]
+result_a, result_b, result_c = st.columns(3)
+result_a.metric("Customers segmented", f"{len(result.customers):,}")
+result_b.metric("Customer groups", n_clusters)
+result_c.metric(
+    "Silhouette score",
+    f"{selected_score.iloc[0]:.3f}" if not selected_score.empty and pd.notna(selected_score.iloc[0]) else "Not available",
+    help="A higher score generally indicates better-separated clusters.",
+)
 
 if len(features) >= 2:
     scatter = px.scatter(
-        result.customers, x=features[0], y=features[1], color=result.customers["Segment"].astype(str),
-        hover_data=[c for c in result.customers.columns if c not in [features[0], features[1], "Segment"]],
+        result.customers,
+        x=features[0],
+        y=features[1],
+        color=result.customers["Segment"].astype(str),
+        hover_data=[column for column in result.customers.columns
+                    if column not in [features[0], features[1], "Segment"]],
         title=f"{features[0]} vs {features[1]}",
-        labels={"color": "Customer group", "Segment": "Customer group"},
-        color_discrete_sequence=["#6658e8", "#16a6a0", "#f2a541", "#e36b91", "#4d91c6", "#8a70b8", "#7b9b68", "#d17c49", "#5d718b", "#b4a044"],
+        labels={"color": "Segment"},
+        color_discrete_sequence=px.colors.qualitative.Set2,
     )
-    scatter.update_layout(template="plotly_white", title_font=dict(size=16), legend_title_text="Customer group")
+    scatter.update_layout(template="plotly_white", margin=dict(l=18, r=18, t=55, b=18))
     st.plotly_chart(scatter, use_container_width=True)
 
-st.markdown('<div class="section-heading">What each group looks like</div>', unsafe_allow_html=True)
-st.markdown('<p class="hint">Average values across the attributes used to build the clusters.</p>', unsafe_allow_html=True)
+st.subheader("Segment profile")
+st.caption("Average selected feature values and customer counts for each group.")
 st.dataframe(profile, use_container_width=True, hide_index=True)
 
-bar_data = profile.melt(id_vars=["Segment"], value_vars=features, var_name="Attribute", value_name="Average")
-profile_chart = px.bar(
-    bar_data, x="Segment", y="Average", color="Attribute", barmode="group",
-    title="Average attribute values by customer group",
-    color_discrete_sequence=["#6658e8", "#16a6a0", "#f2a541", "#e36b91", "#4d91c6"],
+profile_long = profile.melt(
+    id_vars=["Segment"],
+    value_vars=features,
+    var_name="Feature",
+    value_name="Average",
 )
-profile_chart.update_layout(template="plotly_white", title_font=dict(size=16), xaxis_title="Customer group", yaxis_title="Average value")
+profile_chart = px.bar(
+    profile_long,
+    x="Segment",
+    y="Average",
+    color="Feature",
+    barmode="group",
+    title="Average feature values by segment",
+)
+profile_chart.update_layout(template="plotly_white", margin=dict(l=18, r=18, t=55, b=18))
 st.plotly_chart(profile_chart, use_container_width=True)
 
-with st.expander("View every customer's assigned group"):
-    st.dataframe(result.customers, use_container_width=True, hide_index=True)
+download_col, note_col = st.columns([1, 2])
+with download_col:
+    csv_data = result.customers.to_csv(index=False).encode("utf-8")
+    st.download_button(
+        "Download segmented CSV",
+        data=csv_data,
+        file_name="customer_segments.csv",
+        mime="text/csv",
+        type="primary",
+        use_container_width=True,
+    )
+with note_col:
+    st.caption("Segment numbers are labels, not rankings. Interpret groups using their feature averages and your knowledge of the data.")
 
-csv = result.customers.to_csv(index=False).encode("utf-8")
-st.download_button(
-    "↓  Download segmented customers (CSV)", data=csv,
-    file_name="customer_segments.csv", mime="text/csv",
-    type="primary",
-)
-
-st.caption("Note: Segment IDs are arbitrary labels, not rankings. Review the feature averages and your business context before assigning names or taking action.")
+with st.expander("Recent analyses"):
+    history = st.session_state["analysis_history"]
+    if not history:
+        st.caption("No manual runs in this browser session yet.")
+    else:
+        history_top, history_clear = st.columns([4, 1])
+        with history_top:
+            st.caption("Recent runs are stored only for this active browser session.")
+        with history_clear:
+            if st.button("Clear", key="clear_history"):
+                st.session_state["analysis_history"] = []
+                st.rerun()
+        st.dataframe(pd.DataFrame(history), use_container_width=True, hide_index=True)
