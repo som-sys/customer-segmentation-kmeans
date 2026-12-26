@@ -23,30 +23,27 @@ st.markdown(
     <style>
     :root { --ink:#263247; --muted:#68758a; --accent:#5477c8; --line:#dfe6f0; }
     html, body, [class*="css"] { font-family:"Segoe UI",Arial,sans-serif; }
-    .stApp {
-      background:linear-gradient(135deg,#1b2638 0%,#24344a 52%,#1a293d 100%);
-      color:var(--ink);
+    .stApp, [data-testid="stAppViewContainer"] {
+      background:linear-gradient(135deg,#202b3b 0%,#2b394d 55%,#202d40 100%) !important;
+      color:#e8edf5;
     }
     .block-container { max-width:1240px; padding-top:1.8rem; padding-bottom:3rem; }
-    [data-testid="stHeader"] { background:rgba(27,38,56,.92); }
+    [data-testid="stHeader"] { background:rgba(32,43,59,.96); }
     section[data-testid="stSidebar"] {
-      background:transparent !important;
-      border:0 !important;
-      box-shadow:none !important;
-      min-width:0;
+      background:transparent !important; border:0 !important;
+      box-shadow:none !important; min-width:0;
     }
     section[data-testid="stSidebar"] > div:first-child {
-      background:transparent !important;
-      border:0 !important;
-      padding:0 !important;
+      background:transparent !important; border:0 !important;
+      padding:16px 12px !important;
     }
     [data-testid="stSidebarContent"] {
       background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 100%) !important;
-      border:1px solid #dce5f1;
-      border-radius:18px;
-      box-shadow:0 12px 32px rgba(5,12,24,.28);
-      height:calc(100vh - 32px);
-      margin:16px 12px;
+      border:1px solid #dce5f1 !important;
+      border-radius:18px !important;
+      box-shadow:0 12px 30px rgba(0,0,0,.30) !important;
+      height:calc(100vh - 32px) !important;
+      margin:0 !important;
       overflow-y:auto;
     }
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
@@ -57,18 +54,19 @@ st.markdown(
     [data-testid="stSidebar"] [data-testid="stFileUploader"] section {
       background:#fff; border:1px dashed #b7c5dc; border-radius:8px;
     }
-    h1,h2,h3 { color:#263247; letter-spacing:-.25px; }
+    h1,h2,h3 { color:#edf2fa; letter-spacing:-.25px; }
+    .page-intro h1 { color:#263247 !important; }
     h1 { font-size:1.9rem !important; font-weight:700 !important; }
     h2 { font-size:1.3rem !important; }
     [data-testid="stMetric"] {
-      background:#fff; border:1px solid var(--line); border-radius:9px;
-      padding:14px 16px; box-shadow:0 2px 7px rgba(30,50,80,.035);
+      background:#fff; color:#263247; border:1px solid var(--line); border-radius:9px;
+      padding:14px 16px; box-shadow:0 2px 7px rgba(0,0,0,.10);
     }
     [data-testid="stPlotlyChart"],[data-testid="stDataFrame"] {
       background:#fff; border:1px solid var(--line); border-radius:9px;
       padding:6px;
     }
-    [data-testid="stExpander"] { background:#fff; border:1px solid var(--line); border-radius:9px; }
+    [data-testid="stExpander"] { background:#fff; color:#263247; border:1px solid var(--line); border-radius:9px; }
     div.stButton > button,div.stDownloadButton > button {
       border-radius:7px; min-height:39px; font-weight:600;
     }
@@ -83,13 +81,11 @@ st.markdown(
     .eyebrow { color:#5477c8; font-size:.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
     .muted { color:#68758a; font-size:.92rem; }
     [data-testid="stAlert"] {
-      border-radius:9px;
-      background:#e8effb !important;
-      border:1px solid #cbd9f0 !important;
-      color:#263b5c !important;
+      border-radius:9px; background:#edf3ff !important;
+      border:1px solid #cbd9f0 !important; color:#263b5c !important;
     }
     [data-testid="stAlert"] * { color:#263b5c !important; }
-    hr { border-color:#e4e9f1; }
+    hr { border-color:#526176; }
     </style>
     """,
     unsafe_allow_html=True,
