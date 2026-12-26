@@ -23,8 +23,10 @@ st.markdown(
     <style>
     .stApp {
         background:
-            radial-gradient(ellipse at 15% 0%, rgba(70, 75, 90, 0.24), transparent 42%),
-            linear-gradient(145deg, #090a0d 0%, #111318 52%, #08090b 100%);
+            radial-gradient(ellipse at 12% 8%, rgba(91, 74, 190, 0.30), transparent 38%),
+            radial-gradient(ellipse at 88% 28%, rgba(30, 118, 130, 0.20), transparent 36%),
+            radial-gradient(ellipse at 50% 100%, rgba(87, 52, 120, 0.18), transparent 42%),
+            linear-gradient(135deg, #08090d 0%, #11121a 48%, #090b10 100%);
         color: #f1f2f4;
     }
     [data-testid="stSidebar"] {
