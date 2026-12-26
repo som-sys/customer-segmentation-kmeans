@@ -41,6 +41,22 @@ st.markdown(
       border:0 !important;
       box-shadow:none !important;
     }
+    section[data-testid="stSidebar"],
+    section[data-testid="stSidebar"] > div,
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+      border-right:0 !important;
+      border-inline-end:0 !important;
+      outline:0 !important;
+      box-shadow:none !important;
+    }
+    [data-testid="stSidebarResizer"],
+    [data-testid="stSidebarResizeHandle"] {
+      width:0 !important;
+      border:0 !important;
+      background:transparent !important;
+      box-shadow:none !important;
+    }
     section[data-testid="stSidebar"] > div:first-child { padding:16px 12px !important; }
     .st-key-project_controls_panel,
     .st-key-clustering_settings_panel,
