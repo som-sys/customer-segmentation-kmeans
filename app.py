@@ -34,12 +34,25 @@ st.markdown(
     html, body, [class*="css"] {
         font-family: 'DM Sans', sans-serif;
     }
-    .stApp { background: #f5f7fc; color: var(--ink); }
-    [data-testid="stHeader"] { background: rgba(245,247,252,.88); }
-    [data-testid="stSidebar"] {
-        background: #111b2e;
-        border-right: 1px solid #26344d;
+    .stApp {
+        background:
+          radial-gradient(ellipse at 8% 0%, rgba(126,112,255,.17), transparent 34%),
+          radial-gradient(ellipse at 94% 18%, rgba(47,190,183,.13), transparent 30%),
+          linear-gradient(135deg, #f7f8ff 0%, #eef2ff 48%, #f8faff 100%);
+        color: var(--ink);
     }
+    [data-testid="stHeader"] { background: rgba(247,248,255,.72); }
+    /* Turn Streamlit's standard sidebar into a floating glass panel. */
+    [data-testid="stSidebar"] {
+        background: linear-gradient(165deg, #17243d 0%, #202f50 58%, #403b79 100%);
+        border: 1px solid rgba(255,255,255,.14);
+        border-radius: 22px;
+        box-shadow: 0 18px 50px rgba(27,38,75,.24);
+        margin: 14px 0 14px 12px;
+        overflow: hidden;
+    }
+    [data-testid="stSidebar"] > div:first-child { padding-top: 1.3rem; }
+    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: .8rem; }
     [data-testid="stSidebar"] * { color: #e8edfa; }
     [data-testid="stSidebar"] [data-testid="stFileUploader"] {
         background: #1b2940; border: 1px dashed #53627d; border-radius: 12px; padding: 10px;
@@ -68,9 +81,34 @@ st.markdown(
         background: white; border: 1px solid var(--line); border-radius: 12px;
     }
     .hero {
-        background: linear-gradient(115deg, #17243d 0%, #283b63 58%, #5146a8 100%);
-        border-radius: 20px; padding: 28px 32px; color: white;
-        margin: 0 0 26px 0; box-shadow: 0 14px 34px rgba(31,43,78,.14);
+        position: relative; overflow: hidden;
+        background:
+          radial-gradient(circle at 82% 12%, rgba(129,119,255,.55), transparent 28%),
+          radial-gradient(circle at 8% 100%, rgba(32,194,183,.28), transparent 34%),
+          linear-gradient(118deg, #121d34 0%, #293d68 48%, #6656c9 100%);
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 24px; padding: 34px 36px; color: white;
+        margin: 0 0 26px 0; box-shadow: 0 20px 48px rgba(48,55,119,.2);
+    }
+    .hero:after {
+        content: ""; position: absolute; width: 220px; height: 220px;
+        right: -55px; top: -95px; border-radius: 50%;
+        border: 1px solid rgba(255,255,255,.18);
+        box-shadow: 0 0 0 22px rgba(255,255,255,.035), 0 0 0 48px rgba(255,255,255,.025);
+        pointer-events: none;
+    }
+    .history-card {
+        background: linear-gradient(120deg, rgba(255,255,255,.96), rgba(244,246,255,.92));
+        border: 1px solid rgba(113,128,150,.18); border-radius: 17px;
+        padding: 16px 18px; box-shadow: 0 10px 28px rgba(40,54,100,.07);
+        margin: 8px 0;
+    }
+    .history-title { color: #1d2b45; font-weight: 700; font-size: .94rem; }
+    .history-meta { color: #718096; font-size: .78rem; margin-top: 4px; }
+    [data-testid="stMetric"] {
+        background: linear-gradient(145deg, #fff 0%, #f7f8ff 100%);
+        border: 1px solid rgba(113,128,150,.18);
+        box-shadow: 0 10px 28px rgba(40,54,100,.06);
     }
     .hero-kicker {
         color: #c8c5ff; font-size: .72rem; font-weight: 700;
@@ -189,6 +227,44 @@ if run_button or "segmentation_result" not in st.session_state or st.session_sta
 
 result = st.session_state["segmentation_result"]
 profile = segment_profile(result)
+
+# Keep a lightweight per-session history of explicit analysis runs.
+if "analysis_history" not in st.session_state:
+    st.session_state["analysis_history"] = []
+
+if run_button:
+    history_item = {
+        "Dataset": uploaded_file.name if uploaded_file else "Built-in mall customers sample",
+        "Attributes": ", ".join(features),
+        "Groups (k)": n_clusters,
+        "Customers": len(result.customers),
+        "Run time": pd.Timestamp.now().strftime("%d %b %Y, %I:%M %p"),
+    }
+    st.session_state["analysis_history"].insert(0, history_item)
+    st.session_state["analysis_history"] = st.session_state["analysis_history"][:12]
+
+st.markdown('<div class="section-label">Workspace activity</div><div class="section-heading">Recent analyses</div>', unsafe_allow_html=True)
+st.markdown('<p class="hint">A private activity trail of the datasets and clustering setups run in this browser session.</p>', unsafe_allow_html=True)
+with st.container():
+    history = st.session_state["analysis_history"]
+    if history:
+        history_left, history_right = st.columns([5, 1])
+        with history_left:
+            st.caption(f"{len(history)} recent run(s) · newest first")
+        with history_right:
+            if st.button("Clear history", key="clear_analysis_history", use_container_width=True):
+                st.session_state["analysis_history"] = []
+                st.rerun()
+        for item in history:
+            st.markdown(
+                f'<div class="history-card"><div class="history-title">{item["Dataset"]}</div>'
+                f'<div class="history-meta">{item["Run time"]} &nbsp;·&nbsp; {item["Customers"]:,} customers '
+                f'&nbsp;·&nbsp; k = {item["Groups (k)"]}</div>'
+                f'<div class="history-meta">Attributes: {item["Attributes"]}</div></div>',
+                unsafe_allow_html=True,
+            )
+    else:
+        st.info("No analysis runs saved yet. Choose your attributes and click “Run segmentation” to add the first entry.")
 
 st.divider()
 st.markdown('<div class="section-label">Model quality</div><div class="section-heading">Find a useful number of segments</div>', unsafe_allow_html=True)
