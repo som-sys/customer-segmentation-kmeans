@@ -40,3 +40,25 @@ def test_evaluation_returns_metrics(customers):
 def test_requires_two_features(customers):
     with pytest.raises(ValueError, match="at least two"):
         prepare_features(customers, ["income"])
+
+
+def test_prepare_features_rejects_non_finite_values():
+    data = pd.DataFrame({"income": [10, 20, np.inf], "spending": [1, 2, 3]})
+    with pytest.raises(ValueError, match="finite numeric"):
+        prepare_features(data, ["income", "spending"])
+
+
+def test_prepare_features_rejects_duplicate_feature_names(customers):
+    with pytest.raises(ValueError, match="unique"):
+        prepare_features(customers, ["income", "income"])
+
+
+def test_fit_kmeans_rejects_too_many_clusters(customers):
+    with pytest.raises(ValueError, match="less than the row count"):
+        fit_kmeans(customers, ["income", "spending"], n_clusters=len(customers))
+
+
+def test_evaluate_cluster_counts_rejects_invalid_range(customers):
+    _, scaled, _ = prepare_features(customers, ["income", "spending"])
+    with pytest.raises(ValueError, match="Not enough rows"):
+        evaluate_cluster_counts(scaled, min_k=61, max_k=70)

@@ -69,6 +69,12 @@ def read_uploaded_data(upload) -> pd.DataFrame:
     return frame
 
 
+@st.cache_data(show_spinner=False)
+def cached_cluster_evaluation(scaled_features, max_k):
+    """Cache candidate-cluster metrics while the selected data stays unchanged."""
+    return evaluate_cluster_counts(scaled_features, min_k=2, max_k=max_k)
+
+
 st.caption("A simple way to explore customer groups")
 st.title("Customer Segmentation")
 st.write("Upload customer data, choose the details you want to compare, and see which customers have similar patterns.")
@@ -213,9 +219,7 @@ st.subheader("Finding a useful number of groups")
 st.caption("These two charts can help you compare different group counts. Use them as a guide, then check whether the resulting groups make sense.")
 
 try:
-    evaluation = evaluate_cluster_counts(
-        scaled_features, min_k=2, max_k=max_k
-    )
+    evaluation = cached_cluster_evaluation(scaled_features, max_k)
 except ValueError as exc:
     st.error(f"Could not evaluate cluster counts: {exc}")
     st.stop()
