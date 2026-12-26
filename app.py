@@ -164,14 +164,35 @@ with st.sidebar:
     uploaded_file = st.file_uploader("Upload a customer CSV", type=["csv"])
     st.caption("Your data stays in this local app. Without an upload, the included sample dataset loads automatically.")
 
-try:
-    data = pd.read_csv(uploaded_file) if uploaded_file else pd.read_csv(DEFAULT_DATA)
-except Exception as exc:
-    st.error(f"Could not read the dataset: {exc}")
-    st.stop()
+def load_sample_data():
+    if not DEFAULT_DATA.exists():
+        st.error("The built-in sample dataset is missing. Check that data/mall_customers.csv is included in the deployment.")
+        st.stop()
+    sample = pd.read_csv(DEFAULT_DATA)
+    if sample.empty:
+        st.error("The built-in sample dataset is empty. Please restore data/mall_customers.csv in the repository.")
+        st.stop()
+    return sample
 
-if data.empty:
-    st.error("The selected CSV has no rows.")
+
+try:
+    if uploaded_file is not None:
+        try:
+            data = pd.read_csv(uploaded_file)
+        except pd.errors.EmptyDataError:
+            data = pd.DataFrame()
+
+        if data.empty:
+            st.warning(
+                "The uploaded CSV contains no customer rows. The dashboard is using "
+                "the included sample dataset instead. Upload a CSV with data rows to analyse your own customers."
+            )
+            uploaded_file = None
+            data = load_sample_data()
+    else:
+        data = load_sample_data()
+except Exception as exc:
+    st.error(f"Could not load the dataset: {exc}")
     st.stop()
 
 st.markdown('<div class="section-label">At a glance</div><div class="section-heading">Dataset overview</div>', unsafe_allow_html=True)
