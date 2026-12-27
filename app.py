@@ -17,7 +17,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Dark glass background with softly floating sidebar panels.
 st.markdown(
     """
     <style>
@@ -198,7 +197,6 @@ if (
 result = st.session_state["segmentation_result"]
 profile = segment_profile(result)
 
-# Keep a short, session-only record of explicit runs.
 if run_button:
     st.session_state["analysis_history"].insert(
         0,

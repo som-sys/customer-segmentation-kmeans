@@ -1,16 +1,10 @@
-# Customer Segmentation with K-Means
+# Customer segmentation with K-Means
 
-A small Streamlit application that groups customers with similar numeric characteristics. I built it to practise unsupervised learning and make clustering results easier to inspect.
+Two customers can spend the same amount over a year, even if one shops every week and the other makes a single large purchase. I built this app to explore how the groups change when I include purchase frequency as well as spending.
 
-## What it does
+## Try it with your data
 
-- Upload a customer dataset as a CSV file.
-- Choose numeric features to compare (leave out IDs).
-- Clean incomplete rows, remove duplicate records and standardize selected features.
-- Compare candidate cluster counts with the Elbow Method and Silhouette Score.
-- Explore segment sizes, averages and a two-feature scatter plot.
-- Download the rows with their assigned segment labels.
-- Keep a short, session-only list of recent analyses.
+Upload a CSV with one row per customer. Choose numeric features and leave out customer IDs. Compare a few cluster counts, then look at the size and average values of each group. The scatter plot shows two features at a time. You can download the labelled rows for further analysis.
 
 ## Run locally
 
@@ -73,7 +67,3 @@ The test suite covers feature cleaning, scaling, clustering output, segment summ
 | `src/segmentation.py` | Reusable cleaning, evaluation and K-Means functions |
 | `tests/` | Automated tests |
 | `.github/workflows/tests.yml` | Continuous integration |
-
-## Built with
-
-Python, pandas, NumPy, scikit-learn, Streamlit, Plotly and pytest.
