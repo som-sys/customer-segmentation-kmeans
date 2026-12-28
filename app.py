@@ -1,7 +1,9 @@
+import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from demo_data import choose_customer_file
 from src.segmentation import (
     evaluate_cluster_counts,
     fit_kmeans,
@@ -105,7 +107,7 @@ def render_recent_panel():
 with st.sidebar:
     with st.container(border=True, key="project_controls_panel"):
         st.markdown("**Your data**")
-        uploaded_file = st.file_uploader("Choose a customer CSV file", type=["csv"])
+        uploaded_file = choose_customer_file()
         st.caption("Start with a CSV containing at least two numeric columns.")
 
 if uploaded_file is None:
@@ -139,11 +141,13 @@ with st.sidebar:
         st.markdown("**Choose what to compare**")
         suggested = [
             column
-            for column in ["Annual Income (k$)", "Spending Score (1-100)", "Age"]
+            for column in ["recency", "frequency", "monetary", "Annual Income (k$)", "Spending Score (1-100)", "Age"]
             if column in numeric_columns
         ]
         if len(suggested) < 2:
-            suggested = numeric_columns[: min(3, len(numeric_columns))]
+            behavioral = [column for column in numeric_columns
+                          if column.lower() != "customer" and not column.lower().endswith("id")]
+            suggested = behavioral[:3] if len(behavioral) >= 2 else numeric_columns[:2]
         features = st.multiselect(
             "Customer details to compare",
             options=numeric_columns,
@@ -162,18 +166,18 @@ except ValueError as exc:
     st.stop()
 
 # Derive the slider range from rows that actually survive feature cleaning.
-max_k = min(10, len(clean_data) - 1)
+max_k = min(10, len(clean_data) - 1, len(np.unique(scaled_features, axis=0)))
 if max_k < 2:
     st.error("At least three complete, unique customer rows are required after cleaning the selected features.")
     st.stop()
 
 with st.sidebar:
     with st.container(border=True, key="cluster_run_panel"):
-        n_clusters = st.slider(
+        n_clusters = 2 if max_k == 2 else st.slider(
             "Number of clusters (k)",
             min_value=2,
             max_value=max_k,
-            value=min(5, max_k),
+            value=min(3 if getattr(uploaded_file, "is_demo", False) else 5, max_k),
             help="Try a few values and compare the Elbow and Silhouette charts.",
         )
         run_button = st.button("Run segmentation", type="primary", use_container_width=True)

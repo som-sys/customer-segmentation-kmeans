@@ -20,11 +20,11 @@ Two customers can spend the same amount over a year, even if one shops every wee
 
 ## Try it with your data
 
-Upload a CSV with one row per customer. Choose numeric features and leave out customer IDs. Compare a few cluster counts, then look at the size and average values of each group. The scatter plot shows two features at a time. You can download the labelled rows for further analysis.
+Select a built-in example or upload a CSV with one row per customer. Choose numeric features and leave out customer IDs. Compare a few cluster counts, then look at the size and average values of each group. The scatter plot shows two features at a time. You can download the labelled rows for further analysis.
 
 ## Run locally
 
-Requires Python 3.10 or newer.
+Use Python 3.12 (tested).
 
 ```bash
 git clone https://github.com/som-sys/customer-segmentation-kmeans.git
@@ -55,7 +55,7 @@ streamlit run app.py
 
 Upload a CSV containing at least two useful numeric columns and at least three complete, unique rows after cleaning. Rows with missing values in the selected features are excluded. Duplicate records are removed.
 
-Avoid using customer IDs as features: an ID does not describe customer behaviour. No sample customer dataset is included, so use data you have permission to analyse.
+Avoid using customer IDs as features: an ID does not describe customer behaviour. The original synthetic customers.csv and two additional sample CSVs are included. Select a built-in example in the app or upload data you have permission to analyse.
 
 ## How the analysis works
 
