@@ -63,7 +63,7 @@ def evaluate_cluster_counts(
 ) -> pd.DataFrame:
     """Calculate inertia and silhouette score for candidate cluster counts."""
     n_samples = len(scaled_features)
-    upper = min(max_k, n_samples - 1)
+    upper = min(max_k, n_samples - 1, len(np.unique(scaled_features, axis=0)))
     lower = max(2, min_k)
     if lower > upper:
         raise ValueError("Not enough rows for the requested cluster-count range.")
@@ -87,6 +87,9 @@ def fit_kmeans(
     cleaned, scaled, scaler = prepare_features(dataframe, feature_columns)
     if not 2 <= n_clusters < len(cleaned):
         raise ValueError("Number of clusters must be at least 2 and less than the row count.")
+
+    if n_clusters > len(np.unique(scaled, axis=0)):
+        raise ValueError("Number of clusters cannot exceed distinct selected feature combinations.")
 
     model = KMeans(n_clusters=n_clusters, random_state=random_state, n_init=10)
     labels = model.fit_predict(scaled)
