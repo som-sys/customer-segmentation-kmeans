@@ -2,7 +2,7 @@
 
 Explore how customers shop, not just how much they spend. This project uses unsupervised learning to group customers with similar purchase patterns. It includes a Streamlit dashboard that can run on included synthetic customer data or a CSV of your own.
 
-**Live demo:** not published yet. Run the dashboard locally using the commands below.
+**Live demo:** [Open the Streamlit application](https://customer-segmentation-kmeans-kligj846zjarm8lyxpzppd.streamlit.app/)
 
 ## Business question
 

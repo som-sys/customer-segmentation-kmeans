@@ -14,4 +14,8 @@ The original datasets, RFM script, K-Means algorithm and Git history are retaine
 - Expanded README, corrected guide, and local application screenshots.
 - Regression and app sample tests; tested direct dependency versions pinned in requirements.txt.
 
-Run `python -m pytest -q` for verification. Deployment requires a real Streamlit Community Cloud URL and is not claimed here.
+Run `python -m pytest -q` for verification.
+
+## Cloud deployment
+
+The [live Streamlit app](https://customer-segmentation-kmeans-kligj846zjarm8lyxpzppd.streamlit.app/) was verified after updating Python-version-specific dependency pins. The original Python 3.12 test pins are retained; the existing Python 3.14 cloud runtime uses the compatible pandas, NumPy and scikit-learn versions observed in its installation logs. The deployed sample workflows were exercised in the browser.
